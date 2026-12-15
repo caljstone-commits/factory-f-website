@@ -104,6 +104,7 @@
       source_page: document.title,
     };
 
+    let saved = false;
     try {
       let { error } = await supabase.from("trade_leads").insert(payload);
       if (error) {
@@ -111,12 +112,25 @@
         const { id, media_paths, ...basic } = payload;
         const retry = await supabase.from("trade_leads").insert(basic);
         if (retry.error) console.error("Supabase insert failed:", retry.error);
+        else saved = true;
+      } else {
+        saved = true;
       }
     } catch (err) {
       console.error("Supabase insert failed:", err);
     }
 
     media?.release();
-    showConfirmation(data);
+    if (saved) {
+      showConfirmation(data);
+      return;
+    }
+
+    submitBtn.disabled = false;
+    media?.setBusy(false);
+    submitBtn.textContent = "Submit enquiry";
+    window.alert(
+      "Sorry — we couldn't send your enquiry just now. Please try again, or message us on WhatsApp.",
+    );
   });
 })();
