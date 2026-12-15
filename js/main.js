@@ -168,13 +168,13 @@
   const onScrollNav = () => {
     const scrollY = window.scrollY;
     nav.classList.toggle("is-scrolled", scrollY > 40);
-    if (hero) {
-      nav.classList.toggle("nav-visible", scrollY > hero.offsetHeight * 0.8);
-    }
+    const heroH = hero?.offsetHeight ?? window.innerHeight;
+    nav.classList.toggle("nav-visible", scrollY > heroH * 0.8);
   };
 
   window.addEventListener("scroll", onScrollNav, { passive: true });
   window.addEventListener("resize", onScrollNav, { passive: true });
+  if (lenis) lenis.on("scroll", onScrollNav);
   onScrollNav();
 
   const burger = document.getElementById("burger");
@@ -205,15 +205,7 @@
   }
 
   if (hasGsap && !prefersReduced) {
-    // slow parallax drift of the hero plate as you scroll away
-    gsap.to("#heroImg", {
-      yPercent: 14, scale: 1.02, ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-    });
-    gsap.to(".hero__content", {
-      yPercent: -18, opacity: 0.25, ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "70% top", scrub: true },
-    });
+    window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true });
   }
 
   /* ───────────── Hero particles — drifting purple embers ───────────── */
